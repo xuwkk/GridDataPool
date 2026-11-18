@@ -1,0 +1,16 @@
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python>=3.10
+  - numpy
+  - pandas>=2.0
+  - scipy
+  - xarray
+  - netcdf4
+  - cdsapi
+  - tqdm
+  - pip
+  - pip:
+      - PYPOWER>=5.1
+      - powergridforge>=2.1.0

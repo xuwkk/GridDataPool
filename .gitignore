@@ -1,0 +1,26 @@
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.conda/
+.venv/
+
+# Local settings and credentials
+.DS_Store
+.env
+.env.*
+!.env.example
+.cdsapirc
+
+# Compressed data and NetCDF files
+*.zip
+*.nc
+*.csv.gz
+
+# Rebuildable data outputs
+/GB29/gsp_coverage_*.csv
+
+# Incomplete downloads and exports
+*.part
+
+# Other test files
+README_old.md
