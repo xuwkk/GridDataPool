@@ -12,11 +12,9 @@ A common workaround is to rescale profiles from unrelated sources and assign the
 
 **Grid Data Pool connects public network models with operational records and weather data from the same geographic region.** We prioritize real operating patterns, retain source locations and common time references, and document how measurements are selected, mapped and aggregated to model buses. Each case makes the spatial correspondence and its assumptions explicit, providing a reproducible foundation for studies that need both a network and spatiotemporal data.
 
-Each regional case pairs a network model with operational and weather data mapped to its buses. GB29 currently provides a standalone PYPOWER case, net load and weather; its build validates the reference case with DC optimal power flow.
-
 ## Coverages
 
-The first case, **[GB29](GB29/README.md)**, combines a reduced Great Britain network in PYPOWER format, **2020–2024 net load geographically mapped to 29 buses**, and hourly ERA5 weather reanalysis. 
+- **[GB29](GB29/README.md)** combines a reduced Great Britain network in PYPOWER format, **2020–2024 net load geographically mapped to 29 buses**, and hourly ERA5 weather reanalysis; its build validates the reference case with DC optimal power flow.
 
 Further regional cases can follow the same approach.
 
@@ -44,7 +42,7 @@ For an existing environment, use `conda env update -n YOUR_ENV -f environment.ym
 
 The repository includes code and small reference inputs. **Net-load and weather datasets are not included and must be generated locally.**
 
-Before downloading weather, configure your [CDS API key](https://cds.climate.copernicus.eu/how-to-api) in `~/.cdsapirc` and accept the [ERA5 dataset licence](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels-timeseries?tab=download).
+If downloading weather is needed, configure your [CDS API key](https://cds.climate.copernicus.eu/how-to-api) in `~/.cdsapirc` and accept the [ERA5 dataset licence](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels-timeseries?tab=download).
 
 From the repository root, run:
 

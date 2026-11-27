@@ -11,9 +11,9 @@ This document explains the sources and methods behind the [GB29 builds](README.m
 `build_case.py` uses GridForge's `load_case()` and `to_python()` with two bundled [PyPSA-GB sources at commit 8e084afe](https://github.com/andrewlyden/PyPSA-GB/tree/8e084afe4fb2d4be86f270d3f12ad3315eee2a3a/data/network/reduced_network):
 
 - `sources/GBreducednetwork.m`: electrical parameters, preserved except for the deprecated `areas` field.
-- `sources/buses_wgs84_backup.csv`: names and WGS84 coordinates (`x` = longitude, `y` = latitude). Despite its original filename, this is a required source, not a spare project backup; its voltage column is unused.
+- `sources/buses_wgs84_backup.csv`: names and WGS84 coordinates (`x` = longitude, `y` = latitude); its voltage column is unused.
 
-`sources/bus_names.csv` is a project-maintained lookup with two columns, `bus_id` and `name`, and 29 rows. Its ID/name pairs were checked against **Shihao Zhou (2025), _Overload Rotation to Increase Capacity of Transmission Boundaries_, Table 1, pp. 78–79** ([source](https://pure.manchester.ac.uk/ws/portalfiles/portal/1644278999/FULL_TEXT.PDF#page=78)). The names link the coordinate table to the case bus IDs; row order is not used.
+`sources/bus_names.csv` is a project-maintained lookup with two columns, `bus_id` and `name`, and 29 rows. Its ID/name pairs were checked against **Shihao Zhou (2025), _Overload Rotation to Increase Capacity of Transmission Boundaries_, Table 1, pp. 78–79** ([source](https://pure.manchester.ac.uk/ws/portalfiles/portal/1644278999/FULL_TEXT.PDF#page=78)). The names link the coordinate table to the case bus IDs.
 
 The reference case has **29 buses, 99 branches and 66 generators**. It includes demand, shunts, voltage limits, generator limits/costs, branch impedances/ratings, taps and phase shifts. Base power is **100 MVA**; nominal voltages are **132/275/400 kV**; the reference bus is **27 (Sellindge)**. Active/reactive power uses MW/MVAr, `r/x/b` uses per-unit values, branch ratings use MVA and angles use degrees. The build checks DC-OPF feasibility at the reference demand of **56,325.86 MW**; this check concerns the static reference operating point.
 
@@ -32,7 +32,7 @@ The reference case has **29 buses, 99 branches and 66 generators**. It includes 
 
 `build_data.py` processes these records as follows:
 
-1. **Select records.** Keep 2020–2024 settlement dates and RF/DF versions. Read the 2021–2026 publication archives to include later revisions. The 2020–2024 period provides five complete settlement years; the retained archive snapshot lacks complete RF coverage for 2025.
+1. **Select records.** Keep 2020–2024 settlement dates and RF/DF versions. Read the 2021–2026 publication archives to include possible later revisions. The 2020–2024 period provides five complete settlement years; the retained archive snapshot lacks complete RF coverage for 2025.
 2. **Keep the latest revision.** The same GSP and half-hour may appear several times as settlement data are corrected. **CDCA (Central Data Collection Agent)** collects and aggregates metering data; `CDCA Run Number` identifies a processing run.
 
    We keep the record with the latest `Date of Aggregation` (when the data were aggregated). If two records for the same GSP and half-hour have the same aggregation date, we choose the larger `CDCA Run Number`. If both fields match, we choose the latest `Flow Run Date` (when the data flow was generated). This leaves one record per GSP and half-hour. Identical copies are kept once; if copies of the same version disagree, the build stops with an error.
@@ -67,8 +67,6 @@ $$
 m(i)=\operatorname*{arg\,min}_{b\in\{1,\ldots,29\}} d_{ib}.
 $$
 
-This forms groups around the existing bus locations; the bus coordinates remain fixed. Exact distance ties use the smaller bus ID. The FES 2024 coordinates and resulting mapping are used throughout 2020–2024.
-
 **Aggregation.** For each half-hour $t$, the net load at bus $b$ is the sum of the net loads of its assigned GSPs:
 
 $$
@@ -77,13 +75,15 @@ $$
 
 where $\mathcal{S}$ is the selected GSP set and $p_i(t)$ is the signed half-hourly average power in MW. Each GSP contributes once, so aggregation preserves the selected GSPs' total net load at every time step, without rescaling.
 
-This is a **geographic mapping** for constructing bus-level time series. It does not establish the GSPs' actual electrical connections or the buses' physical supply areas.
+> Note: This is a **geographic mapping** for constructing bus-level time series. It does not establish the GSPs' actual electrical connections or the buses' physical supply areas.
 
 ## Weather
 
-**Source.** We use [ERA5 hourly time-series data on single levels](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels-timeseries) from the Copernicus Climate Data Store (CDS) for **2020–2024**. Produced by ECMWF for the Copernicus Climate Change Service, ERA5 combines a weather model with observations to reconstruct historical atmospheric conditions. It is **retrospective reanalysis**, not a forecast available ahead of the target time.
+**Source.** We use [ERA5 hourly time-series data on single levels](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels-timeseries) from the Copernicus Climate Data Store (CDS) for **2020–2024**. Produced by ECMWF for the Copernicus Climate Change Service, ERA5 combines a weather model with observations to reconstruct historical atmospheric conditions. 
 
-**Spatial matching.** Each GB29 bus is represented by the nearest point on ERA5's **0.25° × 0.25° latitude–longitude grid**, selected by CDS using the bus coordinates. This point series is a geographic proxy for the bus's contributing GSPs, without elevation adjustment or averaging across GSP locations.
+> Note: It is **retrospective reanalysis**, **not** a forecast available ahead of the target time.
+
+**Spatial matching.** Each GB29 bus is represented by the nearest point on ERA5's **0.25° × 0.25° latitude–longitude grid**, selected by CDS using the bus coordinates.
 
 **Features.** Eleven source variables are converted into ten features:
 
@@ -102,4 +102,4 @@ This is a **geographic mapping** for constructing bus-level time series. It does
 
 **Time convention.** Each bus has **43,848 hourly records**, from `2020-01-01 00:00 UTC` through `2024-12-31 23:00 UTC`. At the validity time `time_utc`, radiation is the **preceding-hour mean** and precipitation is the **preceding-hour total**; all other features describe that instant. For example, radiation and precipitation labelled `01:00 UTC` describe **00:00–01:00 UTC**. Source accumulations already cover individual hours, so no differencing is needed. See the [ERA5 time definitions](https://confluence.ecmwf.int/spaces/CKB/pages/76414402/ERA5%2Bdata%2Bdocumentation).
 
-Weather remains hourly and net load remains half-hourly. The build does not interpolate, fill gaps or join the two datasets. Feature values are retained without manual range screening or clipping.
+Weather remains hourly and net load remains half-hourly. The build does not interpolate, fill gaps or join the two datasets. Raw deature values are retained.

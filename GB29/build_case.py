@@ -59,7 +59,7 @@ def validate_static(case_path):
 
 def update_map(case, metadata, case_sha256):
     # Keep the existing page layout, controls and geographic outlines.
-    path = ROOT / "uk-reduced-network-map.html"
+    path = ROOT / "figures/uk-reduced-network-map.html"
     html = path.read_text()
     match = re.search(r'(<script type="application/json" id="gb-network-data">)(.*?)(</script>)', html, re.S)
     require(match is not None, "Missing embedded map data in uk-reduced-network-map.html")

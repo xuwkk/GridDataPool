@@ -24,3 +24,8 @@ __pycache__/
 
 # Other test files
 README_old.md
+
+# GB29 figures: keep PNG exports and the required base map
+/GB29/figures/*
+!/GB29/figures/*.png
+!/GB29/figures/uk-reduced-network-map.html
