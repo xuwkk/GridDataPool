@@ -67,7 +67,7 @@ An **exact GSP ID match to FES** and complete five-year coverage are always requ
 
 Output filenames encode the three limits in `{tag}`. With defaults, `{tag}` is `zero24h_constant24h_est100pct`.
 
-- `gb29_net_load_2020_2024_{tag}.csv.gz` contains `time_utc` followed by bus IDs `1`–`29`: **87,696 half-hourly rows**, MW rounded to three decimals and no missing values. No rescaling is applied. The default total net load averages **23.005 GW** and peaks at **40.702 GW**.
+- `gb29_net_load_2020_2024_{tag}.zip` contains **29 CSVs**, `bus_01.csv` … `bus_29.csv`, matching the case bus IDs. Each contains `time_utc` and `net_load_mw`: **87,696 half-hourly rows**, MW rounded to three decimals and no missing values. Timestamps are UTC interval starts. No rescaling is applied. The default total net load averages **23.005 GW** and peaks at **40.702 GW**.
 - `gsp_coverage_2020_2024_{tag}.csv` describes **all 369 GSPs**, sorted by ID, including those excluded from the aggregate. It has the following columns:
 
 | Columns | Meaning |
@@ -81,6 +81,18 @@ Output filenames encode the three limits in `{tag}`. With defaults, `{tag}` is `
 | `gb29_bus_id`, `distance_km` | Nearest GB29 bus and distance; blank for unselected GSPs. |
 
 See [GP9 processing](Details.md#gp9) and [GSP-to-GB29 mapping](Details.md#mapping-gsp-net-load-to-gb29) for the methods.
+
+Read a bus directly from the ZIP without extracting it:
+
+```python
+from zipfile import ZipFile
+import pandas as pd
+
+with ZipFile("gb29_net_load_2020_2024_zero24h_constant24h_est100pct.zip") as archive:
+    with archive.open("bus_01.csv") as stream:
+        net_load = pd.read_csv(stream, parse_dates=["time_utc"])
+# net_load columns: time_utc, net_load_mw
+```
 
 ## build_weather.py
 
@@ -109,7 +121,7 @@ GB29/
 ├── figures/
 │   ├── griddatapool_overview.png
 │   └── uk-reduced-network-map.html
-├── gb29_net_load_2020_2024_{tag}.csv.gz
+├── gb29_net_load_2020_2024_{tag}.zip
 ├── gsp_coverage_2020_2024_{tag}.csv
 ├── gb29_weather_era5_2020_2024.zip
 ├── intermediate/          # GSP power and estimate-flag tables

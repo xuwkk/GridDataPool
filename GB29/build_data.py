@@ -270,7 +270,6 @@ def save_data(times, states, coordinates, max_zero_hours=24, max_constant_hours=
         ("intermediate/estimated_2020_2024.csv.gz", estimated, "%.0f"),
         (f"intermediate/net_load_selected_2020_2024_{tag}.csv.gz", power[selected], "%.3f"),
         (f"intermediate/estimated_selected_2020_2024_{tag}.csv.gz", estimated[selected], "%.0f"),
-        (f"gb29_net_load_2020_2024_{tag}.csv.gz", gb29, "%.3f"),
         (f"gsp_coverage_2020_2024_{tag}.csv", coverage, None),
     ]:
         target = ROOT / name
@@ -284,6 +283,22 @@ def save_data(times, states, coordinates, max_zero_hours=24, max_constant_hours=
             temporary.replace(target)
         finally:
             temporary.unlink(missing_ok=True)
+
+    # Save one half-hourly net-load CSV per bus, using the weather ZIP's filenames.
+    target = ROOT / f"gb29_net_load_2020_2024_{tag}.zip"
+    temporary = target.with_suffix(".zip.part")
+    print(f"Writing {target.name}", flush=True)
+    try:
+        with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+            for bus_id, series in gb29.items():
+                archive.writestr(
+                    f"bus_{bus_id:02d}.csv",
+                    series.rename("net_load_mw").to_csv(
+                        float_format="%.3f", date_format="%Y-%m-%dT%H:%M:%SZ"),
+                )
+        temporary.replace(target)
+    finally:
+        temporary.unlink(missing_ok=True)
     print(f"Build complete ({tag}): {len(times):,} half-hour rows, {len(states)} FES-matched series, "
           f"{len(selected)} selected and aggregated to {gb29.shape[1]} buses; "
           f"{len(coverage)} GSPs in the summary.", flush=True)
