@@ -18,6 +18,7 @@ __pycache__/
 
 # Rebuildable data outputs
 /GB29/gsp_coverage_*.csv
+/TX123/sources/Data_public_5year/
 
 # Incomplete downloads and exports
 *.part
@@ -29,3 +30,7 @@ README_old.md
 /GB29/figures/*
 !/GB29/figures/*.png
 !/GB29/figures/uk-reduced-network-map.html
+
+# TX123 figures: keep PNG exports
+/TX123/figures/*
+!/TX123/figures/*.png

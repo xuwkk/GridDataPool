@@ -21,9 +21,9 @@ TX123/
     └── Generator_data.xlsx   # 292 generators and wind/solar plant-to-generator mappings
 ```
 
-## Source and baseline
+## Data sources and licences
 
-These files come from the [TX-123BT five-year dataset, version 6](https://doi.org/10.6084/m9.figshare.22144616.v6), released on 8 March 2024 by Jin Lu et al. See the [project page](https://rpglab.github.io/resources/TX-123BT/) for attribution and the [CC BY 4.0 licence](https://creativecommons.org/licenses/by/4.0/).
+Jin Lu created the [TX-123BT five-year dataset, version 6](https://doi.org/10.6084/m9.figshare.22144616.v6) under Xingpeng Li's supervision. Hongyi Li and Taher Chegini supplied the historical NLDAS weather extract. The authors released the dataset on 8 March 2024 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and request citation of the [methods paper](https://doi.org/10.1016/j.segan.2025.101774). See the [authors' credits and licence](https://rpglab.github.io/resources/TX-123BT/#license).
 
 The full upstream dataset combines three kinds of information:
 

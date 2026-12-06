@@ -19,6 +19,8 @@ The reference case has **29 buses, 99 branches and 66 generators**. It includes 
 
 ## GP9
 
+Elexon's CDCA-I030 table classifies the GSP ID, meter volume, import/export indicator, estimate flag and settlement-period fields used here as **Open**. Elexon approved P114 licences by data item, so this attribution is specific to the GP9 inputs. Contains BSC information licensed under the [BSC Open Data Licence](https://www.elexon.co.uk/bsc/data/open-data-requests/bsc-open-data-licence/). See the [field classifications](https://www.elexon.co.uk/bsc/consultation/data-release-consultation-p114-data-items/) and the [approval record, p. 8](https://www.elexon.co.uk/bsc/documents/groups/bcb/bcb-slides-7/#page=8).
+
 [GP9](https://www.elexon.co.uk/bsc/data/open-settlement-data/) records half-hourly energy at each GSP, reflecting downstream demand after accounting for embedded generation. Raw CSVs have **12 columns**; the key fields are:
 
 | Field | Meaning |

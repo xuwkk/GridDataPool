@@ -149,3 +149,13 @@ Each table has 87,696 rows, with `time_utc` followed by sorted GSP IDs. Each pow
 | 2020-01-01 00:30:00+00:00 | 149.080 | — | 51.890 |
 
 For example, you can directly use these data for forecasting task; map and recale to a standard IEEE testbed. But keep in mind, if you do it, you may not have the spatio correlation kept.
+
+## Data sources and licences
+
+| Input | Original source | Published licence or attribution |
+| --- | --- | --- |
+| network | Manolis Belivanis, University of Strathclyde. W. A. Bukhsh prepared the MATPOWER case, distributed via PyPSA-GB. [Original archive](https://webhomes.maths.ed.ac.uk/OptEnergy/NetworkData/reducedGB/) | PyPSA-GB lists the reduced network as **GPL-3.0**. The original case header requests credit to Belivanis and Strathclyde. [PyPSA-GB data sources](https://pypsa-gb.readthedocs.io/en/latest/reference/data/data_sources.html#comprehensive-data-sources-table) |
+| bus locations | [PyPSA-GB coordinate file](https://github.com/andrewlyden/PyPSA-GB/blob/8e084afe4fb2d4be86f270d3f12ad3315eee2a3a/data/network/reduced_network/buses_wgs84_backup.csv) and our [bus ID/name lookup](Details.md#electrical-model-and-limits) | No separate licence identified for the coordinate CSV. |
+| net load | Elexon [GP9 settlement energy](https://www.elexon.co.uk/bsc/data/open-settlement-data/), aggregated to model buses | Contains BSC information licensed under the [BSC Open Data Licence](https://www.elexon.co.uk/bsc/data/open-data-requests/bsc-open-data-licence/). See the [GP9 field classification](Details.md#gp9). |
+| GSP locations | NESO [FES 2024 Grid Supply Point Info](https://www.neso.energy/data-portal/regional-breakdown-fes-data-electricity/fes_2024_grid_supply_point_info) | [NESO Open Data Licence v1.0](https://www.neso.energy/data-portal/neso-open-licence). Supported by National Energy SO Open Data. |
+| weather | [ERA5 hourly time series](https://doi.org/10.24381/1cf1ad76), produced by ECMWF for the Copernicus Climate Change Service. We sample bus locations and derive hourly features. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as recorded in the [CDS catalogue](https://cds.climate.copernicus.eu/api/catalogue/v1/collections/reanalysis-era5-single-levels-timeseries). |

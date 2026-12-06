@@ -5,6 +5,7 @@ dependencies:
   - python>=3.10
   - numpy
   - pandas>=2.0
+  - openpyxl
   - scipy
   - xarray
   - netcdf4
