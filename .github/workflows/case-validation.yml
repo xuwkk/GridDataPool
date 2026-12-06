@@ -1,0 +1,25 @@
+name: Case validation
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate ${{ matrix.system }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [GB29, TX123]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: conda-incubator/setup-miniconda@v4
+        with:
+          miniforge-version: latest
+          environment-file: environment.yml
+          activate-environment: grid-data-pool
+          python-version: "3.12"
+      - name: Build and validate the case
+        shell: bash -el {0}
+        run: python ${{ matrix.system }}/build_case.py

@@ -1,5 +1,8 @@
 # Grid Data Pool
 
+[![Version](https://img.shields.io/github/v/tag/xuwkk/GridDataPool?sort=semver&label=version)](https://github.com/xuwkk/GridDataPool/tags)
+[![Case validation](https://github.com/xuwkk/GridDataPool/actions/workflows/case-validation.yml/badge.svg?branch=master)](https://github.com/xuwkk/GridDataPool/actions/workflows/case-validation.yml)
+
 **An open-source collection linking power grid models, operating data, and weather in space and time for research in optimization and learning.**
 
 ## Motivation
