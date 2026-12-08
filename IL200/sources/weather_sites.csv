@@ -1,0 +1,13 @@
+site_type,source_id,name,latitude,longitude
+load_zone,2,Zone 2,40.683583,-89.561804
+load_zone,3,Zone 3,39.738350,-89.693185
+load_zone,4,Zone 4,39.865370,-89.302629
+load_zone,5,Zone 5,40.076050,-88.229580
+load_zone,6,Zone 6,40.321186,-88.313215
+load_zone,7,Zone 7,40.371443,-88.986913
+wind_plant,56640,Camp Grove,41.090583,-89.639811
+wind_plant,59776,Heartland Community College,40.537000,-89.019000
+wind_plant,56338,High Trail,40.479200,-88.798900
+wind_plant,57675,Pioneer Trail,40.464050,-88.021517
+wind_plant,56856,Rail Splitter,40.369200,-89.402200
+wind_plant,57342,White Oak,40.590833,-89.046666

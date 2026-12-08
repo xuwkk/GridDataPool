@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        system: [GB29, TX123]
+        system: [GB29, TX123, IL200]
     steps:
       - uses: actions/checkout@v6
       - uses: conda-incubator/setup-miniconda@v4

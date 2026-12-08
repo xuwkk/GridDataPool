@@ -25,18 +25,19 @@ A common workaround is to rescale profiles from other regions and assign them to
 
 **Grid Data Pool connects public network models with operational records and weather data from the same geographic region.** We prioritize real operating patterns, retain source locations and common time references, and document how measurements are selected, mapped and/or aggregated to model buses. Each case makes the spatial correspondence and its assumptions explicit, providing a reproducible foundation for grid optimization and learning research.
 
-Each system uses the same three scripts. The network case defines the bus IDs. The power and weather ZIPs each contain one time-series CSV per bus, with the bus ID in the filename.
+Each completed dataset uses the same three scripts. Power ZIPs contain one time-series CSV per bus. Weather CSVs use bus IDs for GB29 and TX123, and load-zone and wind-farm IDs for IL200.
 
 | Script | What it builds |
 | --- | --- |
 | `build_case.py` | Converts the source network to a standalone PYPOWER case |
 | `build_data.py` | Assigns power profiles (load, solar, wind) to buses |
-| `build_weather.py` | Collects historical weather features for each bus |
+| `build_weather.py` | Collects historical weather features at the case's weather locations |
 
 ## Coverage
 
 - **[GB29](GB29/README.md)** models the reduced Great Britain network with 29 buses, 99 branches and 66 generators. For 2020–2024, it pairs half-hourly Elexon net load mapped geographically to each bus with hourly ERA5 weather reanalysis.
 - **[TX123](TX123/README.md)** models a synthetic Texas network with 123 buses, 255 branches and 138 conventional generators. For 2017–2021, it pairs separate hourly load, wind and solar profiles at each bus with hourly NLDAS-2 weather data.
+- **[IL200](IL200/README.md)** models a synthetic Illinois network with 200 buses, 245 branches, 38 synchronous generators and 11 wind generators. It pairs 2017 hourly bus loads allocated from six zones and available wind power derived from PNNL profiles with ERA5 weather at the six zone centers and six wind farms.
 
 ## Data sources and licences
 
@@ -44,10 +45,11 @@ Each system uses the same three scripts. The network case defines the bus IDs. T
 | --- | --- |
 | [GB29](GB29/README.md#data-sources-and-licences) | PyPSA-GB network, Elexon settlement data, NESO coordinates and ERA5 weather. Licence terms vary by input. |
 | [TX123](TX123/README.md#data-sources-and-licences) | The TX-123BT v6 release includes the synthetic network, power profiles and historical weather under CC BY 4.0. |
+| [IL200](IL200/README.md#data-sources-and-licences) | ACTIVSg200 network and zonal loads, CURENT wind variant, ACTIVSg200r commitment parameters, PNNL wind profiles and ERA5 weather. |
 
 ## Installation
 
-Both cases use the same Conda environment. With Git and Conda (e.g. Miniconda) installed, run:
+All cases use the same Conda environment. With Git and Conda (e.g. Miniconda) installed, run:
 
 ```bash
 git clone https://github.com/xuwkk/GridDataPool.git
@@ -62,4 +64,4 @@ To install a specific release, replace the `git clone` line above with the follo
 git clone --branch v0.1.0 https://github.com/xuwkk/GridDataPool.git
 ```
 
-To generate the power and weather ZIPs locally, follow the build instructions for your case. For GB29 weather downloads, first configure a Copernicus Climate Data Store (CDS) API token and accept the ERA5 dataset licence. [GB29 build and CDS setup](GB29/README.md) · [TX123 build](TX123/README.md#build-case)
+To generate the power and weather ZIPs locally, follow the build instructions for your case. For GB29 and IL200 weather downloads, first configure a Copernicus Climate Data Store (CDS) API token and accept the ERA5 dataset licence. [GB29 build](GB29/README.md) · [TX123 build](TX123/README.md#build-case) · [IL200 weather build and CDS setup](IL200/README.md#build-weather)
