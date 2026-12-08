@@ -2,119 +2,27 @@
 
 import argparse
 import json
+import sys
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import xarray as xr
 from tqdm import tqdm
 
 from build_case import read_bus_coordinates
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT.parent))
+from era5 import DATASET, FEATURES, VARIABLES, download_point, read_data
+
 CACHE = ROOT / "sources" / "era5"
-DATASET = "reanalysis-era5-single-levels-timeseries"
-
-# NetCDF names and CDS request names.
-VARIABLES = {
-    "t2m": "2m_temperature",
-    "d2m": "2m_dewpoint_temperature",
-    "u10": "10m_u_component_of_wind",
-    "v10": "10m_v_component_of_wind",
-    "u100": "100m_u_component_of_wind",
-    "v100": "100m_v_component_of_wind",
-    "ssrd": "surface_solar_radiation_downwards",
-    "tcc": "total_cloud_cover",
-    "tp": "total_precipitation",
-    "sp": "surface_pressure",
-    "blh": "boundary_layer_height",
-}
-
-# Output units and time definitions.
-FEATURES = {
-    "temperature_2m": ("degC", "instant"),
-    "relative_humidity_2m": ("%", "instant"),
-    "shortwave_radiation": ("W/m2", "preceding_hour_mean"),
-    "wind_u_100m": ("m/s", "instant"),
-    "wind_v_100m": ("m/s", "instant"),
-    "wind_speed_10m": ("m/s", "instant"),
-    "cloud_cover": ("%", "instant"),
-    "precipitation": ("mm", "preceding_hour_sum"),
-    "surface_pressure": ("hPa", "instant"),
-    "boundary_layer_height": ("m", "instant"),
-}
 
 
-# Convert source variables
-def make_features(raw):
-    temperature = raw["t2m"] - 273.15
-    dewpoint = raw["d2m"] - 273.15
-    # Relative humidity over water, using the ERA Explorer Magnus formula.
-    humidity = 100 * np.exp(
-        17.625 * dewpoint / (243.04 + dewpoint)
-        - 17.625 * temperature / (243.04 + temperature)
-    )
-    return pd.DataFrame({
-        "temperature_2m": temperature,
-        "relative_humidity_2m": humidity,
-        # ERA5 accumulations cover the preceding hour; no differencing is needed.
-        "shortwave_radiation": raw["ssrd"] / 3600,
-        "wind_u_100m": raw["u100"],
-        "wind_v_100m": raw["v100"],
-        "wind_speed_10m": np.hypot(raw["u10"], raw["v10"]),
-        "cloud_cover": raw["tcc"] * 100,
-        "precipitation": raw["tp"] * 1000,
-        "surface_pressure": raw["sp"] / 100,
-        "boundary_layer_height": raw["blh"],
-    }, index=raw.index)
-
-
-# Read the point time series
-def read_data(path):
-    with xr.open_dataset(path) as dataset:
-        time_name = "time" if "time" in dataset.coords else "valid_time"
-        times = pd.DatetimeIndex(pd.to_datetime(dataset[time_name].values, utc=True),
-                                 name="time_utc")
-        grid = np.array([dataset[axis].item() for axis in ["latitude", "longitude"]])
-        grid[1] = (grid[1] + 180) % 360 - 180
-        values = {
-            short: dataset[short if short in dataset else long].squeeze(drop=True).values.astype(float)
-            for short, long in VARIABLES.items()
-        }
-    return make_features(pd.DataFrame(values, index=times)), grid
-
-
-# Download and extract
 def download_data(bus, start_year, end_year):
     target = CACHE / f"bus_{bus['bus_id']:02d}_{start_year}_{end_year}.nc"
-    if target.exists():
-        return target
-
-    # Cached builds do not need CDS credentials or a network connection.
-    import cdsapi
-
-    CACHE.mkdir(parents=True, exist_ok=True)
-    temporary = target.with_suffix(".nc.part")
-    request = {
-        "variable": list(VARIABLES.values()),
-        "date": [f"{start_year}-01-01", f"{end_year}-12-31"],
-        "location": {"latitude": bus["latitude"], "longitude": bus["longitude"]},
-        "data_format": "netcdf",
-    }
-    try:
-        cdsapi.Client(quiet=True, progress=False).retrieve(DATASET, request, str(temporary))
-        # CDS may wrap the point NetCDF file in a ZIP.
-        if zipfile.is_zipfile(temporary):
-            with zipfile.ZipFile(temporary) as archive:
-                name = next(name for name in archive.namelist() if name.endswith(".nc"))
-                content = archive.read(name)
-            temporary.write_bytes(content)
-        temporary.replace(target)
-    finally:
-        temporary.unlink(missing_ok=True)
-    return target
+    return download_point(target, bus, f"{start_year}-01-01", f"{end_year}-12-31")
 
 
 def grid_distance(bus, grid):
