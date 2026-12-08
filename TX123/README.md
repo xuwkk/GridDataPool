@@ -66,7 +66,7 @@ python TX123/build_case.py
 
 The script uses GridForge's `load_case`, `dc_model` and `to_python` to generate `case_tx123.py`: **123 buses, 255 branches and 138 conventional generators**, with 76,402.9 MW total capacity. 
 
-> Note: solar and wind plants are not considered as conventional generator.
+**Renewable bus types.** Only conventional units have rows in `gen`. The 21 buses with wind or solar alone are PQ buses. The other 40 renewable buses are PV buses because they also host conventional generators. For DC dispatch with fixed wind and solar output, set each bus’s hourly `PD = load_mw - wind_mw - solar_mw`.
 
 | Source parameter | PYPOWER representation |
 | --- | --- |
